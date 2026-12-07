@@ -1,0 +1,17 @@
+{
+    "name": "harness-cli",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "run": "node --env-file=.env main.ts",
+        "check": "tsc --noEmit"
+    },
+    "dependencies": {
+        "vscode-jsonrpc": "8.2.1"
+    },
+    "devDependencies": {
+        "@types/node": "24.19.4",
+        "typescript": "6.0.3"
+    }
+}
