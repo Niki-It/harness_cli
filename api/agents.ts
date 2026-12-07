@@ -21,6 +21,18 @@ export function createAgentsApi(
                 "agent_create" satisfies keyof AgentsAPI,
                 request
             );
+        },
+
+        on(event, handler)
+        {
+            if (isClosed())
+            {
+                throw new Error("Core connection is closed");
+            }
+
+            const subscription = rpc.onNotification(event, handler);
+
+            return () => subscription.dispose();
         }
     };
 }

@@ -27,6 +27,12 @@ async function main(): Promise<void>
 
     const { agents } = await connect();
 
+    const unsubscribe = agents.on("agent_status", event =>
+    {
+        console.log(`[Agent ${event.agentId}] ${event.status}`);
+    });
+    unsubscribe()
+
     try
     {
         const result = await agents.agent_create({ prompt });
@@ -34,6 +40,7 @@ async function main(): Promise<void>
     }
     finally
     {
+        unsubscribe();
         disconnect();
     }
 }
