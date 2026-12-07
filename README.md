@@ -1,41 +1,50 @@
 # Harness CLI
 
-Отдельный TypeScript-клиент для работающего harness-core-rpc-server. Не запускает Harness и не требует пакетов DeepSeek. Использует тот же `vscode-jsonrpc` 8.2.1 и то же вычисление IPC-адреса, что и Core.
+Отдельный TypeScript-клиент для Harness Core. Одно IPC-соединение для всех модулей, только Request–Response. Harness и Cordis в CLI не нужны.
 
 ## Запуск (Node.js 24)
 
+Репозитории расположены рядом: `harness_core/` и `harness_cli/`.
+В Core сначала выполните `npm run pack:api`, затем запустите Core.
+В CLI:
+
 ```powershell
 npm install
-Copy-Item .env.example .env
-```
-
-В `.env` укажите `CORE_TOKEN`, совпадающий с токеном Core. API-ключ модели клиенту не нужен. Запустите Core отдельно, от того же пользователя ОС.
-
-```powershell
 npm run check
 npm run run -- "Привет, расскажи о себе"
 ```
 
-Без аргументов `npm run run` запрашивает промпт в терминале. В VS Code доступны задачи `run` и `check`.
+Если `.env` ещё нет, скопируйте `.env.example` в `.env` и задайте тот же `CORE_TOKEN`, что в Core. Существующий `.env` не заменяйте. Без аргументов CLI запрашивает промпт в терминале.
 
 ## API
 
 ```typescript
-import { connect } from "./api.ts";
+import { connect, disconnect } from "./api/index.ts";
 
-const api = await connect();
+const { agents } = await connect();
 
 try
 {
-    const result = await api.agent_create({ prompt: "Привет!" });
+    const result = await agents.agent_create({ prompt: "Привет!" });
     console.log(result.response);
 }
 finally
 {
-    api.close();
+    disconnect();
 }
 ```
 
-`api.ts` скрывает подключение, авторизацию, имена удалённых методов и JSON-RPC. Типы запросов и ответов импортируются из `@harness/contracts/agents`. Архив контракта находится в `contracts/` и устанавливается автоматически при `npm install`. При обновлении контракта соберите новый tgz в Core, скопируйте в `contracts/` и выполните `npm install ./contracts/harness-contracts-<version>.tgz` (подставьте фактическую версию).
+`api/index.ts` отвечает за соединение и авторизацию. `api/agents.ts` реализует `AgentsAPI` из общего пакета. Новые модули добавляются аналогично в `api/` и возвращаются из `connect()` с тем же соединением. Одновременно допускается одно активное или устанавливаемое соединение; повторное подключение возможно после `disconnect()` или разрыва. Старые объекты API не переключаются на новое соединение.
 
-Клиент завершает только собственное соединение; Core продолжает работать. При ENOENT проверьте, что Core уже запущен от того же пользователя. При ошибке Unauthorized проверьте токен.
+## Обновление контрактов
+
+После `npm run pack:api` в Core выполните в CLI:
+
+```powershell
+npm run update:api
+npm run check
+```
+
+CLI устанавливает tgz прямо из `../harness_core/api-package/`. Копировать архив не нужно. При изменении имени каталога или версии пакета обновите путь в `package.json` и в скрипте `update:api`. Сохраняйте `package-lock.json` в Git. В VS Code доступны `run`, `check`, `update:api`.
+
+При переходе с предыдущей версии удалите старый `api.ts` в корне CLI и, если больше не используется, каталог `contracts/`. События, обратные запросы и Progress не входят в этот API.

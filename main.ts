@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { connect } from "./api.ts";
+import { connect, disconnect } from "./api/index.ts";
 
 async function main(): Promise<void>
 {
@@ -25,16 +25,16 @@ async function main(): Promise<void>
         throw new Error("Prompt must not be empty");
     }
 
-    const api = await connect();
+    const { agents } = await connect();
 
     try
     {
-        const result = await api.agent_create({ prompt });
+        const result = await agents.agent_create({ prompt });
         console.log(result.response);
     }
     finally
     {
-        api.close();
+        disconnect();
     }
 }
 

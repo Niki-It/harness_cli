@@ -9,8 +9,8 @@
         "update:api": "npm uninstall @harness/contracts && npm install ../harness_core/api-package/harness-contracts-0.1.0.tgz"
     },
     "dependencies": {
-        "@harness/contracts": "file:../harness_core/api-package/harness-contracts-0.1.0.tgz",
-        "vscode-jsonrpc": "8.2.1"
+        "vscode-jsonrpc": "8.2.1",
+        "@harness/contracts": "file:../harness_core/api-package/harness-contracts-0.1.0.tgz"
     },
     "devDependencies": {
         "@types/node": "24.19.4",
