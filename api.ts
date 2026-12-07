@@ -3,19 +3,18 @@ import { createConnection } from "node:net";
 import { createMessageConnection } from "vscode-jsonrpc/node.js";
 import { getEndpoint } from "./ipc-endpoint.ts";
 
-export interface CreateAgentRequest
-{
-    prompt: string;
-}
+import type {
+    AgentsAPI,
+    CreateAgentResponse
+} from "@harness/contracts/agents";
 
-export interface CreateAgentResponse
-{
-    response: string;
-}
+export type {
+    CreateAgentRequest,
+    CreateAgentResponse
+} from "@harness/contracts/agents";
 
-export interface HarnessApi
+export interface HarnessApi extends AgentsAPI
 {
-    agent_create(request: CreateAgentRequest): Promise<CreateAgentResponse>;
     close(): void;
 }
 
@@ -80,7 +79,7 @@ export async function connect(): Promise<HarnessApi>
     }
 
     return {
-        async agent_create(request: CreateAgentRequest): Promise<CreateAgentResponse>
+        async agent_create(request)
         {
             if (closed)
             {
@@ -88,7 +87,7 @@ export async function connect(): Promise<HarnessApi>
             }
 
             return await rpc.sendRequest<CreateAgentResponse>(
-                "agent_create",
+                "agent_create" satisfies keyof AgentsAPI,
                 request
             );
         },
