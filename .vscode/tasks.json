@@ -24,6 +24,18 @@
                 "clear": true
             },
             "group": "test"
+        },
+        {
+            "label": "update:api",
+            "type": "shell",
+            "command": "npm run update:api",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "group": "build"
         }
     ]
 }
